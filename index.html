@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حاسبة التداول الذكية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #0a0e17;
+    --card: #131a2b;
+    --card2: #1a2340;
+    --green: #00e676;
+    --green-dim: rgba(0,230,118,0.15);
+    --red: #ff5252;
+    --red-dim: rgba(255,82,82,0.15);
+    --gold: #ffd600;
+    --gold-dim: rgba(255,214,0,0.12);
+    --blue: #2979ff;
+    --blue-dim: rgba(41,121,255,0.12);
+    --text: #e8eaf6;
+    --text2: #9e9e9e;
+    --border: #263055;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+    font-family: 'Cairo', 'Tajawal', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 15px;
+}
+.container { max-width: 900px; margin: 0 auto; }
+.header {
+    text-align: center;
+    padding: 25px 0 15px;
+}
+.header h1 {
+    font-size: 2em;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gold), #ff9100);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.header p { color: var(--text2); font-size: 0.9em; }
+
+.input-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 12px;
+margin-bottom: 20px;
+}
+@media(max-width:600px) {
+.input-grid { grid-template-columns: 1fr; }
+}
+.input-group {
+background: var(–card);
+border: 1px solid var(–border);
+border-radius: 12px;
+padding: 12px;
+}
+.input-group label {
+display: block;
+font-size: 0.8em;
+color: var(–text2);
+margin-bottom: 5px;
+}
+.input-group input, .input-group select {
+width: 100%;
+background: var(–bg);
+border: 1px solid var(–border);
+border-radius: 8px;
+padding: 10px 12px;
+color: var(–gold);
+font-size: 1.2em;
+font-family: ‘Cairo’, sans-serif;
+font-weight: 700;
+text-align: center;
+outline: none;
+}
+.input-group input:focus, .input-group select:focus { border-color: var(–gold); }
+.input-group select { cursor: pointer; }
+.input-group select option { background: var(–bg); color: var(–text); }
+
+.section-title {
+font-size: 1em;
+font-weight: 700;
+color: var(–gold);
+margin: 20px 0 10px;
+padding-bottom: 6px;
+border-bottom: 2px solid var(–border);
+}
+
+.instrument-grid {
+display: flex;
+flex-wrap: wrap;
+gap: 8px;
+margin-bottom: 15px;
+}
+.inst-btn {
+padding: 8px 16px;
+border-radius: 8px;
+border: 1px solid var(–border);
+background: var(–card);
+color: var(–text2);
+cursor: pointer;
+font-family: ‘Cairo’, sans-serif;
+font-size: 0.85em;
+font-weight: 600;
+transition: all 0.2s;
+}
+.inst-btn:hover { border-color: var(–gold); color: var(–gold); }
+.inst-btn.active {
+background: var(–gold-dim);
+border-color: var(–gold);
+color: var(–gold);
+}
+.inst-info {
+background: var(–card);
+border: 1px solid var(–border);
+border-radius: 10px;
+padding: 10px 15px;
+margin-bottom: 15px;
+display: flex;
+justify-content: space-between;
+flex-wrap: wrap;
+gap: 10px;
+font-size: 0.85em;
+}
+.inst-info span { color: var(–text2); }
+.inst-info strong { color: var(–gold); }
+
+.result-grid {
+display: grid;
+grid-template-columns: 1fr 1fr 1fr;
+gap: 10px;
+margin-bottom: 15px;
+}
+@media(max-width:600px) { .result-grid { grid-template-columns: 1fr; } }
+.result-card {
+background: var(–card);
+border: 1px solid var(–border);
+border-radius: 12px;
+padding: 15px;
+text-align: center;
+}
+.result-card .label { font-size: 0.75em; color: var(–text2); margin-bottom: 4px; }
+.result-card .value { font-size: 1.8em; font-weight: 900; }
+.result-card.gold-card { border-color: var(–gold); background: var(–gold-dim); }
+.result-card.gold-card .value { color: var(–gold); }
+.result-card.risk-card { border-color: var(–red); background: var(–red-dim); }
+.result-card.risk-card .value { color: var(–red); }
+.result-card.entry-card { border-color: var(–blue); background: var(–blue-dim); }
+.result-card.entry-card .value { color: var(–blue); }
+
+.lot-display {
+background: linear-gradient(135deg, var(–card2), var(–card));
+border: 2px solid var(–gold);
+border-radius: 16px;
+padding: 20px;
+text-align: center;
+margin: 15px 0;
+position: relative;
+overflow: hidden;
+}
+.lot-display::before {
+content: ‘’;
+position: absolute;
+top: -50%; right: -50%;
+width: 200%; height: 200%;
+background: radial-gradient(circle, var(–gold-dim) 0%, transparent 60%);
+pointer-events: none;
+}
+.lot-display .lot-label { font-size: 0.9em; color: var(–text2); }
+.lot-display .lot-value {
+font-size: 3.5em;
+font-weight: 900;
+color: var(–gold);
+line-height: 1;
+position: relative;
+}
+.lot-display .lot-sub { font-size: 0.85em; color: var(–text2); margin-top: 8px; }
+
+.rr-visual {
+display: flex;
+margin: 15px 0;
+border-radius: 10px;
+overflow: hidden;
+height: 50px;
+}
+.rr-profit {
+background: var(–green);
+display: flex; align-items: center; justify-content: center;
+color: #000; font-weight: 700; font-size: 0.85em;
+}
+.rr-loss {
+background: var(–red);
+display: flex; align-items: center; justify-content: center;
+color: #fff; font-weight: 700; font-size: 0.85em;
+}
+
+.decision-box {
+padding: 15px;
+border-radius: 12px;
+text-align: center;
+margin: 15px 0;
+font-size: 1.2em;
+font-weight: 700;
+}
+.decision-good { background: var(–green-dim); border: 2px solid var(–green); color: var(–green); }
+.decision-ok { background: var(–gold-dim); border: 2px solid var(–gold); color: var(–gold); }
+.decision-bad { background: var(–red-dim); border: 2px solid var(–red); color: var(–red); }
+
+table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+th { background: var(–card2); color: var(–text2); padding: 8px 10px; font-size: 0.8em; }
+td { padding: 10px; text-align: center; border-bottom: 1px solid var(–border); font-weight: 600; }
+tr:hover { background: var(–card2); }
+.tp-green { color: var(–green); }
+.tp-red { color: var(–red); }
+.rr-badge {
+display: inline-block; padding: 3px 10px; border-radius: 15px;
+font-size: 0.85em; font-weight: 700;
+}
+.rr-good { background: var(–green-dim); color: var(–green); }
+.rr-ok { background: var(–gold-dim); color: var(–gold); }
+.rr-bad { background: var(–red-dim); color: var(–red); }
+
+.footer { text-align: center; padding: 25px 0; color: var(–text2); font-size: 0.75em; }
+
+#customSection { margin-bottom: 15px; }
+</style>
+
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>حاسبة التداول الذكية</h1>
+        <p>الذهب | الفضة | الفوركس | الكريبتو | النفط | المؤشرات</p>
+    </div>
+
+```
+<div class="section-title">اختر الأداة</div>
+<div class="instrument-grid" id="instGrid">
+    <button class="inst-btn active" data-inst="XAUUSD" onclick="selectInst(this)">XAUUSD الذهب</button>
+    <button class="inst-btn" data-inst="XAGUSD" onclick="selectInst(this)">XAGUSD الفضة</button>
+    <button class="inst-btn" data-inst="EURUSD" onclick="selectInst(this)">EURUSD</button>
+    <button class="inst-btn" data-inst="GBPUSD" onclick="selectInst(this)">GBPUSD</button>
+    <button class="inst-btn" data-inst="USDJPY" onclick="selectInst(this)">USDJPY</button>
+    <button class="inst-btn" data-inst="BTCUSD" onclick="selectInst(this)">BTCUSD بيتكوين</button>
+    <button class="inst-btn" data-inst="ETHUSD" onclick="selectInst(this)">ETHUSD إيثريوم</button>
+    <button class="inst-btn" data-inst="USOIL" onclick="selectInst(this)">USOIL النفط</button>
+    <button class="inst-btn" data-inst="US500" onclick="selectInst(this)">US500 S&P</button>
+    <button class="inst-btn" data-inst="NAS100" onclick="selectInst(this)">NAS100 ناسداك</button>
+    <button class="inst-btn" data-inst="CUSTOM" onclick="selectInst(this)">مخصص</button>
+</div>
+
+<div class="inst-info" id="instInfo">
+    <div><span>الأداة: </span><strong id="instName">XAUUSD الذهب</strong></div>
+    <div><span>حجم العقد: </span><strong id="instContract">100 أونصة</strong></div>
+    <div><span>قيمة النقطة/لوت: </span><strong id="instPipVal">$100 لكل $1 حركة</strong></div>
+</div>
+
+<div id="customSection" style="display:none;">
+    <div class="input-grid">
+        <div class="input-group">
+            <label>قيمة البيب لكل لوت ($)</label>
+            <input type="number" id="customPipVal" value="10" step="0.01">
+        </div>
+        <div class="input-group">
+            <label>حجم البيب (مثال: 0.0001)</label>
+            <input type="number" id="customPipSize" value="0.0001" step="0.0001">
+        </div>
+    </div>
+</div>
+
+<div class="section-title">الحساب</div>
+<div class="input-grid">
+    <div class="input-group">
+        <label>رأس المال ($)</label>
+        <input type="number" id="capital" value="10000">
+    </div>
+    <div class="input-group">
+        <label>نسبة المخاطرة (%)</label>
+        <input type="number" id="riskPct" value="1" step="0.1">
+    </div>
+</div>
+
+<div class="section-title">الأسعار</div>
+<div class="input-grid">
+    <div class="input-group">
+        <label>سعر الدخول</label>
+        <input type="number" id="entry" value="5080" step="0.01">
+    </div>
+    <div class="input-group">
+        <label>وقف الخسارة</label>
+        <input type="number" id="stopLoss" value="5060" step="0.01">
+    </div>
+    <div class="input-group">
+        <label>الهدف الأول (TP1)</label>
+        <input type="number" id="tp1" value="5120" step="0.01">
+    </div>
+    <div class="input-group">
+        <label>الهدف الثاني (TP2) — اختياري</label>
+        <input type="number" id="tp2" value="0" step="0.01" placeholder="0 = تلقائي 1.5x">
+    </div>
+</div>
+
+<div class="result-grid">
+    <div class="result-card risk-card">
+        <div class="label">مبلغ المخاطرة</div>
+        <div class="value" id="riskAmt">$100</div>
+    </div>
+    <div class="result-card entry-card">
+        <div class="label">مسافة الوقف</div>
+        <div class="value" id="slDist">20</div>
+    </div>
+    <div class="result-card gold-card">
+        <div class="label">RR</div>
+        <div class="value" id="rrDisplay">2.0</div>
+    </div>
+</div>
+
+<div class="lot-display">
+    <div class="lot-label" id="lotLabel">حجم اللوت (XAUUSD)</div>
+    <div class="lot-value" id="lotValue">0.050</div>
+    <div class="lot-sub" id="lotSub"></div>
+</div>
+
+<div class="rr-visual">
+    <div class="rr-profit" id="rrProfit" style="flex:2;">ربح: +$200</div>
+    <div class="rr-loss" id="rrLoss" style="flex:1;">خسارة: -$100</div>
+</div>
+
+<div class="decision-box decision-good" id="decisionBox">
+    RR 2.0 — صفقة ممتازة!
+</div>
+
+<div class="section-title">جدول الأهداف</div>
+<table>
+    <thead><tr><th>المستوى</th><th>السعر</th><th>المسافة</th><th>RR</th><th>الربح/الخسارة</th></tr></thead>
+    <tbody id="tpBody"></tbody>
+</table>
+
+<div class="section-title">دليل المخاطرة</div>
+<table>
+    <thead><tr><th>النسبة</th><th>المبلغ</th><th>اللوت</th><th>الخسارة</th><th>الربح (RR2)</th></tr></thead>
+    <tbody id="riskBody"></tbody>
+</table>
+
+<div class="footer">
+    حاسبة التداول الذكية — Naim Trading Tools<br>
+    تنويه: أداة تعليمية وليست نصيحة مالية
+</div>
+```
+
+</div>
+
+<script>
+const instruments = {
+    XAUUSD: { name:'XAUUSD الذهب', contract:'100 أونصة', pipSize:1, pipValPerLot:100, info:'$100 لكل $1 حركة', dec:2, defEntry:5080, defSL:5060, defTP:5120 },
+    XAGUSD: { name:'XAGUSD الفضة', contract:'5,000 أونصة', pipSize:0.01, pipValPerLot:50, info:'$50 لكل $0.01 حركة', dec:3, defEntry:32.50, defSL:32.00, defTP:33.50 },
+    EURUSD: { name:'EURUSD يورو/دولار', contract:'100,000 وحدة', pipSize:0.0001, pipValPerLot:10, info:'$10 لكل بيب', dec:5, defEntry:1.0850, defSL:1.0820, defTP:1.0910 },
+    GBPUSD: { name:'GBPUSD باوند/دولار', contract:'100,000 وحدة', pipSize:0.0001, pipValPerLot:10, info:'$10 لكل بيب', dec:5, defEntry:1.2650, defSL:1.2620, defTP:1.2710 },
+    USDJPY: { name:'USDJPY دولار/ين', contract:'100,000 وحدة', pipSize:0.01, pipValPerLot:6.5, info:'~$6.5 لكل بيب', dec:3, defEntry:150.50, defSL:150.00, defTP:151.50 },
+    BTCUSD: { name:'BTCUSD بيتكوين', contract:'1 BTC', pipSize:1, pipValPerLot:1, info:'$1 لكل $1 حركة', dec:2, defEntry:95000, defSL:93000, defTP:99000 },
+    ETHUSD: { name:'ETHUSD إيثريوم', contract:'1 ETH', pipSize:0.01, pipValPerLot:1, info:'$1 لكل $0.01 حركة', dec:2, defEntry:3500, defSL:3400, defTP:3700 },
+    USOIL:  { name:'USOIL النفط', contract:'1,000 برميل', pipSize:0.01, pipValPerLot:10, info:'$10 لكل $0.01 حركة', dec:2, defEntry:72.50, defSL:71.50, defTP:74.50 },
+    US500:  { name:'US500 S&P 500', contract:'عقد CFD', pipSize:0.1, pipValPerLot:1, info:'$1 لكل 0.1 نقطة', dec:2, defEntry:5800, defSL:5770, defTP:5860 },
+    NAS100: { name:'NAS100 ناسداك', contract:'عقد CFD', pipSize:0.1, pipValPerLot:1, info:'$1 لكل 0.1 نقطة', dec:2, defEntry:20500, defSL:20400, defTP:20700 },
+    CUSTOM: { name:'مخصص', contract:'مخصص', pipSize:0.0001, pipValPerLot:10, info:'حسب الإعداد', dec:5, defEntry:1.0000, defSL:0.9970, defTP:1.0060 }
+};
+
+let currentInst = 'XAUUSD';
+
+function selectInst(btn) {
+    document.querySelectorAll('.inst-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentInst = btn.dataset.inst;
+    const inst = instruments[currentInst];
+    
+    document.getElementById('instName').textContent = inst.name;
+    document.getElementById('instContract').textContent = inst.contract;
+    document.getElementById('instPipVal').textContent = inst.info;
+    document.getElementById('customSection').style.display = currentInst === 'CUSTOM' ? 'block' : 'none';
+    
+    document.getElementById('entry').value = inst.defEntry;
+    document.getElementById('stopLoss').value = inst.defSL;
+    document.getElementById('tp1').value = inst.defTP;
+    document.getElementById('tp2').value = 0;
+    
+    calculate();
+}
+
+function calculate() {
+    const capital = parseFloat(document.getElementById('capital').value) || 10000;
+    const riskPct = parseFloat(document.getElementById('riskPct').value) || 1;
+    const entry = parseFloat(document.getElementById('entry').value) || 0;
+    const sl = parseFloat(document.getElementById('stopLoss').value) || 0;
+    let tp1 = parseFloat(document.getElementById('tp1').value) || 0;
+    let tp2 = parseFloat(document.getElementById('tp2').value) || 0;
+
+    if (entry <= 0 || sl <= 0) return;
+
+    const inst = instruments[currentInst];
+    let pipValPerLot = inst.pipValPerLot;
+    let pipSize = inst.pipSize;
+    
+    if (currentInst === 'CUSTOM') {
+        pipValPerLot = parseFloat(document.getElementById('customPipVal').value) || 10;
+        pipSize = parseFloat(document.getElementById('customPipSize').value) || 0.0001;
+    }
+
+    const riskAmt = capital * riskPct / 100;
+    const slDist = Math.abs(entry - sl);
+    if (slDist <= 0) return;
+
+    const slPips = slDist / pipSize;
+
+    if (tp2 <= 0 && tp1 > 0) tp2 = entry + (tp1 - entry) * 1.5;
+
+    const tp1Dist = Math.abs(tp1 - entry);
+    const tp2Dist = tp2 > 0 ? Math.abs(tp2 - entry) : 0;
+
+    const lotSize = slPips > 0 ? riskAmt / (slPips * pipValPerLot) : 0;
+    
+    let brokerLot;
+    if (lotSize >= 0.01) {
+        brokerLot = Math.round(lotSize * 100) / 100;
+    } else {
+        brokerLot = 0.01;
+    }
+
+    const rr1 = tp1Dist / slDist;
+    const rr2 = tp2Dist > 0 ? tp2Dist / slDist : 0;
+    const profit1 = riskAmt * rr1;
+    const profit2 = riskAmt * rr2;
+
+    document.getElementById('riskAmt').textContent = '$' + riskAmt.toFixed(0);
+    document.getElementById('slDist').textContent = slDist.toFixed(inst.dec > 3 ? 4 : 1);
+    document.getElementById('rrDisplay').textContent = rr1.toFixed(1);
+
+    document.getElementById('lotLabel').textContent = 'حجم اللوت (' + inst.name + ')';
+    document.getElementById('lotValue').textContent = lotSize.toFixed(3);
+    document.getElementById('lotSub').innerHTML =
+        'عند الوسيط أدخل: <span style="color:var(--gold);font-weight:900;">' + brokerLot.toFixed(2) + '</span>' +
+        ' | البيبس: ' + slPips.toFixed(1);
+
+    document.getElementById('rrProfit').style.flex = Math.max(rr1, 0.1);
+    document.getElementById('rrProfit').textContent = 'ربح: +$' + profit1.toFixed(0);
+    document.getElementById('rrLoss').style.flex = 1;
+    document.getElementById('rrLoss').textContent = 'خسارة: -$' + riskAmt.toFixed(0);
+
+    const decBox = document.getElementById('decisionBox');
+    if (rr1 >= 2.0) {
+        decBox.className = 'decision-box decision-good';
+        decBox.textContent = 'RR ' + rr1.toFixed(1) + ' — صفقة ممتازة! ادخل بثقة';
+    } else if (rr1 >= 1.0) {
+        decBox.className = 'decision-box decision-ok';
+        decBox.textContent = 'RR ' + rr1.toFixed(1) + ' — مقبولة بحذر';
+    } else {
+        decBox.className = 'decision-box decision-bad';
+        decBox.textContent = 'RR ' + rr1.toFixed(1) + ' — لا تدخل! الخسارة أكبر من الربح';
+    }
+
+    const dec = inst.dec;
+    let rows = '';
+    const rr1Class = rr1 >= 2 ? 'rr-good' : rr1 >= 1 ? 'rr-ok' : 'rr-bad';
+    rows += '<tr><td style="color:var(--green);">TP1</td><td>' + tp1.toFixed(dec) + '</td><td>' + (tp1Dist/pipSize).toFixed(1) + ' pip</td><td><span class="rr-badge ' + rr1Class + '">' + rr1.toFixed(1) + '</span></td><td class="tp-green">+$' + profit1.toFixed(0) + '</td></tr>';
+    if (tp2 > entry) {
+        const rr2Class = rr2 >= 2 ? 'rr-good' : rr2 >= 1 ? 'rr-ok' : 'rr-bad';
+        rows += '<tr><td style="color:var(--green);">TP2</td><td>' + tp2.toFixed(dec) + '</td><td>' + (tp2Dist/pipSize).toFixed(1) + ' pip</td><td><span class="rr-badge ' + rr2Class + '">' + rr2.toFixed(1) + '</span></td><td class="tp-green">+$' + profit2.toFixed(0) + '</td></tr>';
+    }
+    rows += '<tr><td style="color:var(--red);">الوقف</td><td>' + sl.toFixed(dec) + '</td><td>' + slPips.toFixed(1) + ' pip</td><td><span class="rr-badge rr-bad">-1.0</span></td><td class="tp-red">-$' + riskAmt.toFixed(0) + '</td></tr>';
+    document.getElementById('tpBody').innerHTML = rows;
+
+    let rRows = '';
+    [0.5, 1, 1.5, 2, 3].forEach(p => {
+        const rAmt = capital * p / 100;
+        const lot = slPips > 0 ? rAmt / (slPips * pipValPerLot) : 0;
+        let bLot = Math.round(lot * 100) / 100;
+        if (bLot < 0.01) bLot = 0.01;
+        const isSel = Math.abs(p - riskPct) < 0.01;
+        const style = isSel ? 'background:var(--gold-dim);' : '';
+        const fw = isSel ? '900' : '400';
+        rRows += '<tr style="' + style + '"><td style="color:' + (isSel ? 'var(--gold)' : 'var(--text)') + ';font-weight:' + fw + ';">' + p + '%</td><td style="color:var(--gold);font-weight:700;">$' + rAmt.toFixed(0) + '</td><td style="color:var(--gold);font-weight:900;">' + bLot.toFixed(2) + '</td><td class="tp-red">-$' + rAmt.toFixed(0) + '</td><td class="tp-green">+$' + (rAmt*2).toFixed(0) + '</td></tr>';
+    });
+    document.getElementById('riskBody').innerHTML = rRows;
+}
+
+document.querySelectorAll('input').forEach(inp => inp.addEventListener('input', calculate));
+calculate();
+</script>
+
+</body>
+</html>
